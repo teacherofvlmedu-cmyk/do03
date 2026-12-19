@@ -1099,8 +1099,9 @@
                 if (st.checked && typeof st.score === "number") { checkedCount += 1; sum += st.score; }
             });
             const averagePercent = Math.round(sum / DOC_ORDER.length);
+            const points6 = Number(((averagePercent / 100) * 6).toFixed(1));
             const points12 = Number(((averagePercent / 100) * 12).toFixed(1));
-            return { checkedCount, averagePercent, points12 };
+            return { checkedCount, averagePercent, points6, points12 };
         }
 
         function renderHeaderStats() {
@@ -1424,7 +1425,7 @@
             const ctx = canvas.getContext("2d");
             const studentName = (studentNameEl.value || "Учасник").trim();
             const studentGroup = (studentGroupEl.value || "10-В").trim();
-            const { checkedCount, averagePercent, points12 } = getOverallMetrics();
+            const { checkedCount, averagePercent, points6 } = getOverallMetrics();
 
             canvas.width = 1800;
             canvas.height = 1620;
@@ -1435,20 +1436,29 @@
             ctx.strokeRect(32, 32, 1736, 1556);
 
             ctx.fillStyle = "#1d4ed8";
-            ctx.font = "bold 24px sans-serif";
+            ctx.font = "bold 26px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText(`ПРАКТИЧНА РОБОТА • КОД: ${WORK_CODE} • ПРОТОКОЛ: ${PROTOCOL_CODE}`, 900, 120);
+            ctx.fillText(`ПРАКТИЧНА РОБОТА • КОД: ${WORK_CODE} • ПРОТОКОЛ: ${PROTOCOL_CODE}`, 900, 105);
 
             ctx.fillStyle = "#0f172a";
-            ctx.font = "bold 62px Georgia, serif";
-            ctx.fillText("СЕРТИФІКАТ", 900, 200);
+            ctx.font = "bold 66px Georgia, serif";
+            ctx.fillText("СЕРТИФІКАТ", 900, 190);
 
-            ctx.fillStyle = "#334155";
-            ctx.font = "30px sans-serif";
-            ctx.fillText(`Учень: ${studentName} (${studentGroup})`, 900, 270);
-            ctx.fillText(`Загальний результат: ${averagePercent}% (${points12} / 12 балів) • Перевірено: ${checkedCount}/6`, 900, 320);
+            // Великий шрифт для Прізвища, імені та класу
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 54px sans-serif";
+            ctx.fillText(`${studentName} • ${studentGroup}`, 900, 275);
 
-            let y = 410;
+            // Великий шрифт для відсотків та балів за 6-бальною шкалою
+            ctx.fillStyle = "#16a34a";
+            ctx.font = "bold 62px sans-serif";
+            ctx.fillText(`${averagePercent}%   •   ${points6.toFixed(1)} / 6 БАЛІВ`, 900, 360);
+
+            ctx.fillStyle = "#475569";
+            ctx.font = "bold 26px sans-serif";
+            ctx.fillText(`Перевірено документів: ${checkedCount} / ${DOC_ORDER.length}`, 900, 415);
+
+            let y = 465;
             DOC_ORDER.forEach((id) => {
                 const cfg = DOC_CONFIGS[id];
                 const st = appState.docs[id];
@@ -1460,7 +1470,7 @@
                 ctx.strokeRect(120, y, 1560, 130);
 
                 ctx.fillStyle = "#0f172a";
-                ctx.font = "bold 26px sans-serif";
+                ctx.font = "bold 28px sans-serif";
                 ctx.textAlign = "left";
                 ctx.fillText(`${cfg.fullTitle} — ${st.checked ? `${st.score}%` : "не перевірено"}`, 155, y + 52);
 
@@ -1536,7 +1546,28 @@
             drawCertificateCanvas();
             const canvas = document.getElementById("certificate-canvas");
             const dataUrl = canvas.toDataURL("image/png");
-            const { checkedCount, averagePercent, points12 } = getOverallMetrics();
+            const { checkedCount, averagePercent, points6 } = getOverallMetrics();
+            const sentAt = new Date().toLocaleString("uk-UA", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit"
+            });
+
+            const emailBodyText = [
+                "Відправлення виконано з транзитної поштової адреси. Відповідати на цей лист не потрібно.",
+                "",
+                `КОД УРОКУ: ${WORK_CODE}`.toUpperCase(),
+                `КЛАС: ${studentGroup}`.toUpperCase(),
+                `ПРІЗВИЩЕ ТА ІМ'Я УЧНЯ: ${studentName}`.toUpperCase(),
+                `ВІДСОТОК ВИКОНАННЯ: ${averagePercent}%`.toUpperCase(),
+                `НАБРАНІ БАЛИ: ${points6.toFixed(1)} З 6.0`.toUpperCase(),
+                `ДАТА ТА ЧАС НАДСИЛАННЯ: ${sentAt}`.toUpperCase(),
+                "",
+                "Сертифікат прикріплено нижче."
+            ].join("\n");
 
             const payload = {
                 workCode: WORK_CODE,
@@ -1545,9 +1576,13 @@
                 studentGroup,
                 checkedCount,
                 averagePercent,
-                points12,
+                points6,
+                maxPoints: 6,
+                sentAt,
                 teacherEmail,
-                subject: `${WORK_CODE}-${studentGroup}-${studentName}-${averagePercent}%-${points12.toFixed(1)}б`,
+                subject: `${WORK_CODE}-${studentGroup}-${studentName}-${averagePercent}%-${points6.toFixed(1)}/6б`,
+                body: emailBodyText,
+                message: emailBodyText,
                 filename: `${WORK_CODE}-${studentGroup}-${studentName}-${averagePercent}%.png`,
                 mimeType: "image/png",
                 fileBase64: dataUrl,
