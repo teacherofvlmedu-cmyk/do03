@@ -180,6 +180,7 @@
         }
 
         .sheet-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-light); }
+        .sheet-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
         .doc-info-title { font-size: 0.98rem; font-weight: 700; }
         .doc-info-desc { font-size: 0.78rem; color: var(--text-muted); }
         .a4-viewport { width: 100%; overflow: hidden; display: flex; justify-content: center; background: #e2e8f0; border-radius: var(--radius-md); padding: 18px 10px; }
@@ -262,11 +263,23 @@
         .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
         .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border-light); background: var(--bg-subtle); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 
+        .cert-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+        .form-input { width: 100%; padding: 8px 11px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 0.88rem; color: var(--text-main); background: #fff; }
+        .form-input:focus { outline: 2px solid rgba(37, 99, 235, 0.25); border-color: var(--primary); }
+
         .score-banner { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: var(--radius-md); background: var(--primary-soft); border: 1px solid #bfdbfe; }
         .score-value { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
         .feedback-item { padding: 11px 14px; border-radius: var(--radius-md); border-left: 4px solid; font-size: 0.86rem; }
         .feedback-item.err { background: var(--danger-soft); border-color: var(--danger); color: #7f1d1d; }
         .feedback-item.ok { background: var(--success-soft); border-color: var(--success); color: #14532d; }
+
+        .diff-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 8px; }
+        .diff-table th, .diff-table td { border: 1px solid var(--border-light); padding: 7px 10px; text-align: left; }
+        .diff-table th { background: var(--bg-subtle); font-weight: 700; }
+        .badge-ok { display: inline-block; background: var(--success-soft); color: #14532d; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.75rem; }
+        .badge-err { display: inline-block; background: var(--danger-soft); color: #7f1d1d; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.75rem; }
 
         .preview-modes { display: flex; flex-wrap: wrap; gap: 8px; }
         .preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
@@ -275,7 +288,6 @@
         .preview-col { border: 1px solid var(--border-color); border-radius: var(--radius-md); background: #cbd5e1; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
         .preview-col-title { font-size: 0.88rem; font-weight: 700; color: var(--text-main); background: var(--bg-surface); padding: 7px 12px; border-radius: 7px; border: 1px solid var(--border-light); }
 
-        /* Реальний аркуш А4 у режимі перегляду та еталона */
         .real-a4-paper {
             background: #ffffff;
             color: #000000;
@@ -329,7 +341,6 @@
         .real-item.err { background: #fee2e2; outline: 1.5px dashed #dc2626; }
         .real-a4-empty { color: #94a3b8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 0.85rem; text-align: center; margin: auto; }
 
-        /* Індивідуальні схеми аркуша А4 за ДСТУ 4163:2020 для кожного документа */
         .a4-sheet.doc-zayava,
         .a4-sheet.doc-poyasnyuvalna {
             grid-template-areas:
@@ -417,6 +428,10 @@
         .dohovir-sign-col strong { display: block; margin-bottom: 6px; }
         .real-a4-paper.doc-dohovir .real-a4-sign { display: block; width: 100%; }
         .real-a4-paper.doc-dohovir .real-a4-sign .real-item { display: block; width: 100%; }
+
+        .send-status-banner { display: none; padding: 10px 14px; border-radius: var(--radius-md); font-size: 0.85rem; font-weight: 600; }
+        .send-status-banner.info { display: block; background: var(--primary-soft); color: #1e3a8a; border: 1px solid #93c5fd; }
+        .send-status-banner.ok { display: block; background: var(--success-soft); color: #14532d; border: 1px solid #86efac; }
         .send-status-banner.err { display: block; background: var(--danger-soft); color: #7f1d1d; border: 1px solid #fca5a5; }
 
         .cert-preview-box { background: #e2e8f0; padding: 12px; border-radius: var(--radius-md); display: flex; justify-content: center; align-items: center; }
@@ -621,6 +636,7 @@
         const WORK_CODE = "ДО-03";
         const PROTOCOL_CODE = `${WORK_CODE}-PRT`;
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx_BPuEsDq2acZz-Wx314ERO6j-Qtw06-2kk6RuHnYdgjlqkYyFrCGguAtt7nBiJvKCzw/exec";
+        const MAX_TOTAL_BYTES = 15 * 1024 * 1024;
         const TEACHER_EMAIL_STORAGE_KEY = "do03_teacher_email";
         const PROGRESS_STORAGE_KEY = "do03_progress_v1";
         const ZONE_LABELS = {
@@ -1444,12 +1460,10 @@
             ctx.font = "bold 66px Georgia, serif";
             ctx.fillText("СЕРТИФІКАТ", 900, 190);
 
-            // Великий шрифт для Прізвища, імені та класу
             ctx.fillStyle = "#0f172a";
             ctx.font = "bold 54px sans-serif";
             ctx.fillText(`${studentName} • ${studentGroup}`, 900, 275);
 
-            // Великий шрифт для відсотків та балів за 6-бальною шкалою
             ctx.fillStyle = "#16a34a";
             ctx.font = "bold 62px sans-serif";
             ctx.fillText(`${averagePercent}%   •   ${points6.toFixed(1)} / 6 БАЛІВ`, 900, 360);
@@ -1537,56 +1551,174 @@
             setSendStatus("", "");
         }
 
+        function escapeHtml(text) {
+            return String(text || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function sanitizeToken(value) {
+            if (!value) return "";
+            return String(value)
+                .trim()
+                .replace(/[\\/:*?"<>|]/g, "")
+                .replace(/\s+/g, "_")
+                .replace(/_+/g, "_")
+                .replace(/^_+|_+$/g, "");
+        }
+
+        function formatDateTimeParts(dateObj) {
+            const d = dateObj || new Date();
+            const yyyy = String(d.getFullYear());
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            const hh = String(d.getHours()).padStart(2, "0");
+            const min = String(d.getMinutes()).padStart(2, "0");
+            const ss = String(d.getSeconds()).padStart(2, "0");
+            return {
+                displayDate: `${dd}.${mm}.${yyyy}`,
+                displayTime: `${hh}:${min}:${ss}`,
+                isoDate: `${yyyy}-${mm}-${dd}`,
+                hmColon: `${hh}:${min}`,
+                hmsDash: `${hh}-${min}-${ss}`
+            };
+        }
+
+        function estimateBase64DecodedBytes(base64Str) {
+            const clean = String(base64Str || "").replace(/^data:[^;]+;base64,/, "").trim();
+            if (!clean) return 0;
+            const padding = clean.endsWith("==") ? 2 : (clean.endsWith("=") ? 1 : 0);
+            return Math.max(0, Math.floor((clean.length * 3) / 4) - padding);
+        }
+
+        function buildGasSubjectAndFilename(studentName, studentGroup, averagePercent, points6, dateObj) {
+            const parts = formatDateTimeParts(dateObj);
+            const cleanWork = sanitizeToken(WORK_CODE) || "DO-03";
+            const cleanGroup = sanitizeToken(studentGroup) || "Без_класу";
+            const cleanName = sanitizeToken(studentName) || "Учень";
+            const cleanPercent = `${Math.round(averagePercent)}%`;
+            const cleanPoints = `${Number(points6).toFixed(1)}б`;
+
+            const emailSubject = `${cleanWork}_${cleanGroup}_${cleanName}_${cleanPercent}_${cleanPoints}_${parts.isoDate}_${parts.hmColon}`;
+            const filename = `${cleanWork}_${cleanGroup}_${cleanName}_${cleanPercent}_${parts.isoDate}_${parts.hmsDash}.png`;
+            return { emailSubject, filename, sentAt: `${parts.displayDate} ${parts.displayTime}` };
+        }
+
+        function buildGasEmailBody(studentName, studentGroup, checkedCount, averagePercent, points6, sentAt, filename) {
+            const lines = [
+                `Код роботи: ${WORK_CODE} (протокол: ${PROTOCOL_CODE})`,
+                `Учень / учениця: ${studentName}`,
+                `Клас / група: ${studentGroup}`,
+                `Перевірено документів: ${checkedCount} / ${DOC_ORDER.length}`,
+                `Загальний результат: ${averagePercent}% (${points6.toFixed(1)} / 6.0 балів)`,
+                `Дата та час надсилання: ${sentAt}`,
+                `Файл сертифіката: ${filename}`,
+                "",
+                "Результати за документами ДСТУ 4163:2020:"
+            ];
+
+            DOC_ORDER.forEach((id) => {
+                const cfg = DOC_CONFIGS[id];
+                const st = appState.docs[id];
+                const placedCount = Object.keys(st.placements || {}).length;
+                const scoreLabel = st.checked ? `${st.score}%` : "не перевірено";
+                lines.push(`• ${cfg.fullTitle}: ${scoreLabel} (розміщено ${placedCount} з ${cfg.items.length})`);
+            });
+
+            return lines.join("\n");
+        }
+
+        function buildGasEmailHtml(studentName, studentGroup, checkedCount, averagePercent, points6, sentAt, filename) {
+            const passed = averagePercent >= 50;
+            const accentBg = passed ? "#ecfdf5" : "#fef2f2";
+            const accentBorder = passed ? "#059669" : "#dc2626";
+            const accentText = passed ? "#065f46" : "#991b1b";
+
+            const rowsHtml = DOC_ORDER.map((id) => {
+                const cfg = DOC_CONFIGS[id];
+                const st = appState.docs[id];
+                const placedCount = Object.keys(st.placements || {}).length;
+                const scoreLabel = st.checked ? `${st.score}%` : "не перевірено";
+                return `
+                    <tr>
+                        <td style="padding:8px 10px;border-bottom:1px solid #cbd5e1;font-size:14px;"><strong>${escapeHtml(cfg.fullTitle)}</strong></td>
+                        <td style="padding:8px 10px;border-bottom:1px solid #cbd5e1;font-size:14px;text-align:center;"><strong>${escapeHtml(scoreLabel)}</strong></td>
+                        <td style="padding:8px 10px;border-bottom:1px solid #cbd5e1;font-size:14px;text-align:center;">${placedCount} / ${cfg.items.length}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            return `
+                <div style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.6;color:#0f172a;max-width:760px;">
+                    <div style="border-top:6px solid #1e3a8a;padding-top:12px;margin-bottom:14px;">
+                        <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1d4ed8;letter-spacing:0.04em;">Практична робота ${escapeHtml(WORK_CODE)} • Протокол ${escapeHtml(PROTOCOL_CODE)}</div>
+                        <h2 style="margin:4px 0 0;font-size:22px;color:#0f172a;">Звіт про виконання конструктора документів ДСТУ 4163:2020</h2>
+                    </div>
+
+                    <div style="background:${accentBg};border-left:6px solid ${accentBorder};padding:12px 16px;margin-bottom:16px;">
+                        <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:${accentText};">Підсумковий результат</div>
+                        <div style="font-size:20px;font-weight:800;color:${accentText};margin-top:2px;">
+                            ${averagePercent}% (${points6.toFixed(1)} / 6.0 балів) • Перевірено: ${checkedCount} / ${DOC_ORDER.length}
+                        </div>
+                    </div>
+
+                    <p style="margin:4px 0;"><strong>Учень / учениця:</strong> ${escapeHtml(studentName)}</p>
+                    <p style="margin:4px 0;"><strong>Клас / група:</strong> ${escapeHtml(studentGroup)}</p>
+                    <p style="margin:4px 0;"><strong>Дата та час надсилання:</strong> ${escapeHtml(sentAt)}</p>
+                    <p style="margin:4px 0 16px;"><strong>Файл сертифіката:</strong> ${escapeHtml(filename)}</p>
+
+                    <table style="width:100%;border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#f1f5f9;border-bottom:2px solid #0f172a;">
+                                <th style="padding:8px 10px;text-align:left;font-size:14px;">Документ</th>
+                                <th style="padding:8px 10px;text-align:center;font-size:14px;">Результат</th>
+                                <th style="padding:8px 10px;text-align:center;font-size:14px;">Реквізитів</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
         async function sendCertificateToTeacher() {
             const studentName = (studentNameEl.value || "").trim();
             const studentGroup = (studentGroupEl.value || "").trim();
-            const teacherEmail = teacherSelectEl.value;
+            const teacherEmail = (teacherSelectEl.value || "").trim();
             if (!studentName) { setSendStatus("err", "Введіть прізвище та ім'я учня."); return; }
+            if (!teacherEmail) { setSendStatus("err", "Оберіть адресата-вчителя зі списку."); return; }
 
             drawCertificateCanvas();
             const canvas = document.getElementById("certificate-canvas");
             const dataUrl = canvas.toDataURL("image/png");
-            const { checkedCount, averagePercent, points6 } = getOverallMetrics();
-            const sentAt = new Date().toLocaleString("uk-UA", {
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit"
-            });
+            const imageBase64 = (dataUrl.split(",")[1] || "").trim();
+            if (!imageBase64) { setSendStatus("err", "Не вдалося підготувати зображення сертифіката."); return; }
+            if (estimateBase64DecodedBytes(imageBase64) > MAX_TOTAL_BYTES) {
+                setSendStatus("err", "Розмір файлу сертифіката перевищує 15 МБ.");
+                return;
+            }
 
-            const emailBodyText = [
-                "Відправлення виконано з транзитної поштової адреси. Відповідати на цей лист не потрібно.",
-                "",
-                `КОД УРОКУ: ${WORK_CODE}`.toUpperCase(),
-                `КЛАС: ${studentGroup}`.toUpperCase(),
-                `ПРІЗВИЩЕ ТА ІМ'Я УЧНЯ: ${studentName}`.toUpperCase(),
-                `ВІДСОТОК ВИКОНАННЯ: ${averagePercent}%`.toUpperCase(),
-                `НАБРАНІ БАЛИ: ${points6.toFixed(1)} З 6.0`.toUpperCase(),
-                `ДАТА ТА ЧАС НАДСИЛАННЯ: ${sentAt}`.toUpperCase(),
-                "",
-                "Сертифікат прикріплено нижче."
-            ].join("\n");
+            const { checkedCount, averagePercent, points6 } = getOverallMetrics();
+            const { emailSubject, filename, sentAt } = buildGasSubjectAndFilename(
+                studentName,
+                studentGroup,
+                averagePercent,
+                points6,
+                new Date()
+            );
 
             const payload = {
                 workCode: WORK_CODE,
-                protocolCode: PROTOCOL_CODE,
-                studentName,
-                studentGroup,
-                checkedCount,
-                averagePercent,
-                points6,
-                maxPoints: 6,
-                sentAt,
                 teacherEmail,
-                subject: `${WORK_CODE}-${studentGroup}-${studentName}-${averagePercent}%-${points6.toFixed(1)}/6б`,
-                body: emailBodyText,
-                message: emailBodyText,
-                filename: `${WORK_CODE}-${studentGroup}-${studentName}-${averagePercent}%.png`,
+                emailSubject,
+                customBody: buildGasEmailBody(studentName, studentGroup, checkedCount, averagePercent, points6, sentAt, filename),
+                customHtmlBody: buildGasEmailHtml(studentName, studentGroup, checkedCount, averagePercent, points6, sentAt, filename),
                 mimeType: "image/png",
-                fileBase64: dataUrl,
-                imageBase64: (dataUrl.split(",")[1] || "").trim()
+                filename,
+                imageBase64
             };
 
             btnSendTeacherEl.disabled = true;
@@ -1598,16 +1730,21 @@
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(payload)
                 });
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+                }
                 const text = await resp.text();
                 const res = JSON.parse(text);
                 if (res && res.ok) {
+                    const usedSubject = res.subjectUsed || emailSubject;
+                    const usedFile = res.filenameUsed || filename;
                     executeFullReset(true);
                     document.getElementById("cert-modal").classList.remove("open");
                     document.getElementById("global-confirm-title").textContent = "Результат успішно надіслано та дані очищено!";
-                    document.getElementById("global-confirm-desc").textContent = `Звіт (${payload.subject}) надіслано на ${teacherEmail}.`;
+                    document.getElementById("global-confirm-desc").textContent = `Звіт (${usedSubject}, файл: ${usedFile}) надіслано на ${teacherEmail}.`;
                     document.getElementById("global-confirm-wrap").classList.add("visible");
                 } else {
-                    setSendStatus("err", `Помилка сервера: ${(res && res.error) || "невідома помилка"}.`);
+                    setSendStatus("err", `Помилка сервера: ${(res && (res.error || res.message)) || "невідома помилка"}.`);
                 }
             } catch (err) {
                 setSendStatus("err", `Не вдалося надіслати звіт: ${err.message}`);
